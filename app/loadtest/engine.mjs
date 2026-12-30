@@ -18,6 +18,7 @@
  * @property {NetworkProfile} [network]
  * @property {boolean} [limitedConnections]  true in browsers: find out how many live connections are possible
  * @property {{ kind: 'browser' | 'node', name: string, connection?: string }} runner
+ * @property {typeof fetch} [fetch]  Replacement for the global fetch (see cli.mjs)
  * @property {AbortSignal} [signal]
  * @property {(progress: Progress) => void} [onProgress]
  * @typedef {Awaited<ReturnType<typeof runLoadTest>>} LoadTestResult
@@ -70,6 +71,7 @@ export async function runLoadTest(options) {
   const network = options.network || 'real'
   const profile = PROFILES[network]
   const startedAt = new Date()
+  const send = options.fetch || ((/** @type {string} */ url, /** @type {RequestInit} */ init) => fetch(url, init))
 
   /** @type {Record<string, number[]>} */
   const latencies = {}
@@ -205,7 +207,7 @@ export async function runLoadTest(options) {
       if (extra.token) headers['x-askaway-participant'] = extra.token
       if (extra.body !== undefined) headers['content-type'] = 'application/json'
       const start = performance.now()
-      const res = await fetch(base + path, {
+      const res = await send(base + path, {
         method, headers, signal: abort.signal, cache: 'no-store',
         body: extra.body === undefined ? undefined : JSON.stringify(extra.body),
       })
@@ -263,7 +265,7 @@ export async function runLoadTest(options) {
       }, timeout)
 
       const read = async () => {
-        const res = await fetch(base + '/api/realtime', {
+        const res = await send(base + '/api/realtime', {
           signal: abort.signal, cache: 'no-store', headers: { accept: 'text/event-stream' },
         })
         if (!res.ok || !res.body) throw new Error(String(res.status))

@@ -2,8 +2,11 @@
 // script by script.ts, and used by scripts/loadtest.mjs.
 
 import { writeFileSync } from 'node:fs'
+import http from 'node:http'
+import https from 'node:https'
 import { resolve as resolvePath } from 'node:path'
 import { createInterface } from 'node:readline/promises'
+import { Readable } from 'node:stream'
 import { LIMITS, runLoadTest } from './engine.mjs'
 import { describe, reportName, toHtml } from './report.mjs'
 
@@ -28,6 +31,39 @@ const CLI_TEXT = {
     destroy: 'Delete the load test now? The link and this script will stop working. (y/N) ',
     destroyed: 'Deleted 🧹', destroyFailed: 'Could not delete it. You can do that in the event settings.',
   },
+}
+
+// Node's own fetch may put every request to an HTTPS server on one shared HTTP/2
+// connection (default since Node 26). That stalls with many live connections and
+// isn't realistic either: at an event every phone brings its own connection.
+// node:https speaks HTTP/1.1 and opens one connection per parallel request.
+function separateConnections() {
+  const agents = {
+    'http:': new http.Agent({ keepAlive: true, maxFreeSockets: Infinity }),
+    'https:': new https.Agent({ keepAlive: true, maxFreeSockets: Infinity }),
+  }
+  /** @param {string} url @param {any} init @returns {Promise<Response>} */
+  const send = (url, init, retried = false) => new Promise((resolve, reject) => {
+    const protocol = url.startsWith('https:') ? 'https:' : 'http:'
+    const headers = { ...init.headers }
+    if (init.body) headers['content-length'] = Buffer.byteLength(init.body)
+    const request = (protocol === 'https:' ? https : http).request(url, {
+      method: init.method || 'GET', headers, signal: init.signal, agent: agents[protocol],
+    }, (message) => {
+      const status = message.statusCode || 500
+      const empty = status === 204 || status === 304
+      if (empty) message.resume()
+      resolve(new Response(empty ? null : /** @type {any} */ (Readable.toWeb(message)), { status }))
+    })
+    request.on('error', (err) => {
+      // The server closed an idle connection just as we reused it: normal, try once more.
+      const code = /** @type {NodeJS.ErrnoException} */ (err).code
+      if (!retried && request.reusedSocket && code === 'ECONNRESET') send(url, init, true).then(resolve, reject)
+      else reject(err)
+    })
+    request.end(init.body)
+  })
+  return /** @type {typeof fetch} */ (/** @type {unknown} */ (send))
 }
 
 /**
@@ -90,6 +126,7 @@ export async function runCli(config) {
     seconds,
     network: /** @type {import('./engine.mjs').NetworkProfile} */ (network),
     runner: { kind: 'node', name: `Node.js ${process.versions.node} (${process.platform})` },
+    fetch: separateConnections(),
     signal: controller.signal,
     onProgress: (p) => {
       const phases = /** @type {Record<string, string>} */ (t.phases)
