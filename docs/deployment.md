@@ -21,8 +21,8 @@ All data lives in one volume (`/pb_data`). Put any reverse proxy in front for HT
 
 ```bash
 mkdir askaway && cd askaway
-curl -O https://raw.githubusercontent.com/timothyoesch/askaway/main/docker-compose.yml
-curl -o .env https://raw.githubusercontent.com/timothyoesch/askaway/main/.env.example
+curl -O https://raw.githubusercontent.com/NR-Anna-Rosenwasser/askaway/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/NR-Anna-Rosenwasser/askaway/main/.env.example
 nano .env            # at least APP_URL, ADMIN_EMAIL, ADMIN_PASSWORD, SMTP_*
 docker compose up -d
 docker compose logs -f
@@ -172,5 +172,5 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 ```
 
 Images for `linux/amd64` and `linux/arm64` are built and published to
-`ghcr.io/timothyoesch/askaway` by GitHub Actions when a version tag (e.g.
+`ghcr.io/NR-Anna-Rosenwasser/askaway` by GitHub Actions when a version tag (e.g.
 `v2.0.0`) is pushed (`.github/workflows/docker.yml`).

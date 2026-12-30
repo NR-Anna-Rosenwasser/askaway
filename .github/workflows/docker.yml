@@ -1,5 +1,5 @@
 # Builds the Docker image and publishes it to GitHub Container Registry.
-#   - Push a tag like v2.0.0  → ghcr.io/timothyoesch/askaway:2.0.0, :2.0, :2, :latest
+#   - Push a tag like v2.0.0  → ghcr.io/NR-Anna-Rosenwasser/askaway:2.0.0, :2.0, :2, :latest
 #   - Pull requests           → build only (nothing is published)
 #   - Manual run (Actions tab) → build and publish with the branch name as tag
 name: Docker image

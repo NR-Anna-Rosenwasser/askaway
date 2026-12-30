@@ -12,7 +12,7 @@
 
 services:
   askaway:
-    image: ghcr.io/timothyoesch/askaway:${ASKAWAY_VERSION:-latest}
+    image: ghcr.io/NR-Anna-Rosenwasser/askaway:${ASKAWAY_VERSION:-latest}
     restart: unless-stopped
     env_file: .env
     ports:

@@ -16,7 +16,7 @@ questions. Everything updates in realtime.
 - **Values:** simple, tracking-free (no third-party requests, no visitor IPs in
   logs, automatic deletion), approachable, and a cute, wholesome tone.
 - **Languages:** German (default, Swiss spelling) and English.
-- **Repo:** public on GitHub (`timothyoesch/askaway`). Never commit secrets or
+- **Repo:** public on GitHub (`NR-Anna-Rosenwasser/askaway`). Never commit secrets or
   personal data.
 
 ## 2. Stack
@@ -115,7 +115,7 @@ pocketbase/
 scripts/                  download-pocketbase.sh, loadtest.mjs
 docker/entrypoint.sh      pocketbase serve flags (hooksPool, encryption key)
 Dockerfile                3 stages: node build → fetch PB for TARGETARCH → alpine runtime (non-root, /pb_data volume)
-docker-compose.yml        Production (image ghcr.io/timothyoesch/askaway:${ASKAWAY_VERSION:-latest})
+docker-compose.yml        Production (image ghcr.io/NR-Anna-Rosenwasser/askaway:${ASKAWAY_VERSION:-latest})
 docker-compose.local.yml  Override: build from working copy as askaway:local
 .github/workflows/docker.yml  Multi-arch build → GHCR on tags v2.*/v3.*; build-only on PRs
 ```
@@ -361,7 +361,7 @@ Deleting an event cascades to everything below it.
   `feature/<topic>`. `v1.0.0` is a frozen v1 branch, and tag `v1.0.0-final`
   marks the same commit.
 - **Releases:** push a tag `vX.Y.Z` (or `vX.Y.Z-rc.N`). GitHub Actions builds
-  `linux/amd64,linux/arm64` and pushes it to `ghcr.io/timothyoesch/askaway`. The
+  `linux/amd64,linux/arm64` and pushes it to `ghcr.io/NR-Anna-Rosenwasser/askaway`. The
   semver tags `X.Y.Z`, `X.Y` and `X` plus `latest` are set for non-prerelease
   tags only. The package is public.
 - **Tag names:** don't create branches named like version tags. A `v2.0.0` branch

@@ -21,8 +21,8 @@ projector shows the questions live.
 ## Quick start (self-hosting)
 
 ```bash
-curl -O https://raw.githubusercontent.com/timothyoesch/askaway/main/docker-compose.yml
-curl -o .env https://raw.githubusercontent.com/timothyoesch/askaway/main/.env.example
+curl -O https://raw.githubusercontent.com/NR-Anna-Rosenwasser/askaway/main/docker-compose.yml
+curl -o .env https://raw.githubusercontent.com/NR-Anna-Rosenwasser/askaway/main/.env.example
 # edit .env, then:
 docker compose up -d
 ```
