@@ -35,7 +35,7 @@ FROM alpine:3.22
 ARG POCKETBASE_VERSION
 LABEL org.opencontainers.image.title="Ask Away!" \
       org.opencontainers.image.description="Live Q&A, simple and tracking-free" \
-      org.opencontainers.image.source="https://github.com/timothyoesch/askaway"
+      org.opencontainers.image.source="https://github.com/NR-Anna-Rosenwasser/askaway"
 
 RUN apk add --no-cache ca-certificates tzdata \
  && adduser -D -H -u 10001 askaway \

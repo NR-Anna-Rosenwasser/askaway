@@ -79,6 +79,15 @@ export function welcomeFlag(code: string) {
   }
 }
 
+// Access code of a load test, stored per test event. The server only returns it
+// once, when the load test is created.
+export function loadTestKey(testCode: string) {
+  return {
+    get: () => read<string | null>(`askaway:loadtest:${testCode}`, null),
+    set: (key: string | null) => write(`askaway:loadtest:${testCode}`, key),
+  }
+}
+
 export type QuestionFilter = 'all' | 'pending' | 'live'
 
 // Which questions the moderation list shows on this device. Teams split the

@@ -131,3 +131,35 @@ routerAdd("DELETE", "/api/askaway/events/{code}/admin/subscribers", (e) => {
   const h = require(`${__hooks}/lib/http.js`)
   return h.route(e, require(`${__hooks}/routes/admin.js`).deleteSubscribers)
 })
+
+routerAdd("GET", "/api/askaway/events/{code}/admin/load-test", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).status)
+})
+
+routerAdd("POST", "/api/askaway/events/{code}/admin/load-test", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).create)
+})
+
+routerAdd("DELETE", "/api/askaway/events/{code}/admin/load-test", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).destroyByOwner)
+})
+
+// --- load tests: simulated devices (X-Askaway-Loadtest header, {code} = test event) ---
+
+routerAdd("GET", "/api/askaway/events/{code}/load-test", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).show)
+})
+
+routerAdd("DELETE", "/api/askaway/events/{code}/load-test", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).destroy)
+})
+
+routerAdd("GET", "/api/askaway/events/{code}/load-test/speed", (e) => {
+  const h = require(`${__hooks}/lib/http.js`)
+  return h.route(e, require(`${__hooks}/routes/loadtest.js`).speed)
+})

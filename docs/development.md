@@ -106,4 +106,13 @@ and the informal "du".
 
 Change the version in `scripts/download-pocketbase.sh` and `Dockerfile`
 (`POCKETBASE_VERSION`), read the PocketBase changelog for breaking changes in the
-JS hooks API, run the app locally and run the load test.
+JS hooks API, run the app locally and run the load test:
+
+```bash
+node scripts/loadtest.mjs --clients 1000 --seconds 60 --yes
+```
+
+Against `npm run dev:pb` it creates its own event and deletes it afterwards. The
+`--dev` flag logs every SQL statement, so measure performance on a server without
+it. There (and on any real server) create a load test in the event settings and
+pass `--code` and `--key` from its link.

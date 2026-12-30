@@ -90,6 +90,34 @@ questions while those are waiting for approval.
 **Spam protection**: each person can ask one question every 30 seconds (adjustable
 by the host), and votes are rate-limited. The messages for this are friendly. 😮‍💨
 
+## Load test
+
+Checks before the event whether the server and network can take the audience.
+Only the **admin of the instance** sees it: log in with the `ADMIN_EMAIL` address
+and open an event you own (or its owner link).
+
+1. **Settings → Load test → Create load test.** This creates a separate test
+   event. Your real questions, votes and participant count stay untouched. Don't
+   run it during a live event, because both share the same server.
+2. **On a phone:** scan the QR code or send the link. Choose the number of
+   participants, the duration and the reception, then start. It measures the
+   connection where you stand. *Weak* and *Very poor* also simulate delays and
+   dropouts. Keep the page open; it uses mobile data.
+   - A browser can hold about 100 live connections. Any further participants only
+     send requests. Several phones can run at the same time.
+3. **On a laptop:** download the script and run `node askaway-loadtest-….mjs`
+   (Node.js 20 or newer). It simulates 1'000 participants or more.
+4. **Download the report.** It exists only on the device that ran the test (the
+   script saves it to the current folder).
+5. **Delete the load test**, on the phone, in the script or in the settings. The
+   link and script stop working and running tests stop. This happens automatically
+   after 24 hours.
+
+The link and the script contain a secret code, so only share them with people who
+are helping you test. One device has a single radio connection: the test shows
+what the server and internet connection can take, not how the Wi-Fi copes with
+1'000 separate phones.
+
 ## After the event
 
 1. **Settings → Close event**: no more questions or votes. Participants see a
