@@ -307,6 +307,9 @@ Deleting an event cascades to everything below it.
 - **One engine, three entry points:** the phone page, the downloaded script and
   `scripts/loadtest.mjs` all run `app/loadtest/engine.mjs`. Keep it free of
   dependencies, Node APIs and DOM APIs.
+- **Node transport:** `cli.mjs` passes its own `fetch` (node:https, one connection per
+  parallel request). Node ≥ 26 `fetch` uses a single HTTP/2 connection and stalls.
+  Always test script changes over **HTTPS/HTTP2**, not just local HTTP.
 - **Single-file script:** `script.ts` joins the three `.mjs` files as text, so
   their top-level names must be unique, and imports between them must fit on one
   line (`import … from './x.mjs'`).
