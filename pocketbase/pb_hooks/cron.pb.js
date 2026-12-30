@@ -32,3 +32,8 @@ cronAdd("askaway_unconfirmed_subscribers", "27 3 * * *", () => {
 cronAdd("askaway_rate_limit_cleanup", "*/10 * * * *", () => {
   require(`${__hooks}/lib/http.js`).cleanupRateLimits()
 })
+
+// Load tests only live for a day, regardless of RETENTION_DAYS.
+cronAdd("askaway_load_test_cleanup", "7 * * * *", () => {
+  require(`${__hooks}/routes/loadtest.js`).deleteExpired()
+})

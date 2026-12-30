@@ -5,6 +5,7 @@ const config = require(`${__hooks}/lib/config.js`)
 const animals = require(`${__hooks}/lib/animals.js`)
 const realtime = require(`${__hooks}/lib/realtime.js`)
 const newsletter = require(`${__hooks}/routes/newsletter.js`)
+const loadtest = require(`${__hooks}/routes/loadtest.js`)
 
 function appUser(e) {
   return e.auth && e.auth.collection().name === "users" ? e.auth : null
@@ -98,8 +99,9 @@ function presence(e) {
 // POST /api/askaway/events/{code}/participants
 function join(e) {
   const event = h.findEvent(e.request.pathValue("code"))
+  if (loadtest.isTest(event)) loadtest.requireJoin(e, event)
   // Generous per-IP limit: a whole venue can share a single IP.
-  h.limit("participant-create", e.realIP(), 1200, 60)
+  else h.limit("participant-create", e.realIP(), 1200, 60)
 
   const token = h.newSecret()
   const record = new Record($app.findCollectionByNameOrId("participants"))

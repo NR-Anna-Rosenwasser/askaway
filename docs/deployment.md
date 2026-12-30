@@ -41,7 +41,7 @@ publishing the port.
 | Variable | Default | Description |
 |---|---|---|
 | `APP_URL` | — | Public URL, e.g. `https://ask.example.ch`. Used in emails. |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | Login for the database dashboard at `/_/`. This email can also always log in to the app. |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | — | Login for the database dashboard at `/_/`. This email can also always log in to the app, and only this login can create load tests. |
 | `EVENT_CREATION` | `anyone` | `anyone` or `registered` (only logged-in users can create events). |
 | `REGISTRATION` | `open` | `open`: anyone can create an account by logging in. `closed`: only existing accounts and `ADMIN_EMAIL` (add users in the dashboard under *users*). |
 | `DEFAULT_MODERATION` | `true` | Default for "questions need approval" on new events. |
@@ -133,8 +133,10 @@ volume contents with an unpacked backup, and start it again.
 
 ## Before a big event (checklist)
 
-- [ ] Run the load test against your server from a different machine (needs
-      Node.js 20+): `node scripts/loadtest.mjs --url https://ask.example.ch --clients 1000 --seconds 120`
+- [ ] Run a load test: log in with `ADMIN_EMAIL`, open an event you own and go to
+      *Settings → Load test*. Run the laptop script (needs Node.js 20+) for the full
+      audience and open the link on a phone or two at the venue to check reception.
+      See [usage.md](usage.md#load-test). Don't run it during a live event.
 - [ ] Check your proxy passes realtime updates (open the participant page on two
       phones and vote: the count should update instantly on the other one).
 - [ ] Ask the venue whether the Wi-Fi isolates clients or limits connections per

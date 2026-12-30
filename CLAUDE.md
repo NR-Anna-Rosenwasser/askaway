@@ -60,9 +60,10 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build  
 docker compose up -d                                                             # published image (ASKAWAY_VERSION)
 ```
 
-Load test (run from a different machine than the server, with `ulimit -n 20000`):
+Load test (creates and deletes its own event on a `dev:pb` server; any other server
+needs `--code` and `--key` from a load test link, see §7):
 ```bash
-node scripts/loadtest.mjs --url http://127.0.0.1:8090 --clients 1000 --seconds 90 --votes 5
+node scripts/loadtest.mjs --url http://127.0.0.1:8090 --clients 1000 --seconds 60 --yes
 ```
 
 When you start a PocketBase with a custom `--dir`, also pass `--hooksDir`,
@@ -78,11 +79,12 @@ app/                      Nuxt app (srcDir)
     e/[code]/index.vue    Participant page (ask, vote, own questions, welcome dialog, newsletter at close)
     e/[code]/present.vue  Projector (layout "bare"): registration screen | questions | spotlight | wrap-up
     e/[code]/admin.vue    Moderation: tabs questions (waiting + live, filter)/answered/declined/share/settings, guided tours
+    e/[code]/loadtest.vue Load test on a phone ({code} = temporary test event, #key=… = access code)
     events.vue            "My events" (account events + events saved in this browser)
     login.vue             Email → 6-digit OTP login
     n/[token].vue         Newsletter double opt-in confirmation
   components/             AppButton, AppDialog, QuestionCard, VoteButton, IdentityPicker, WelcomeDialog,
-                          TourMenu, AdminShare, AdminSettings, NewsletterForm, QrCode, …
+                          TourMenu, AdminShare, AdminSettings, AdminLoadTest, NewsletterForm, QrCode, …
   composables/
     usePb.ts              Singleton PocketBase client (base URL = runtimeConfig.public.pbUrl || origin)
     useApi.ts             request wrapper for /api/askaway/*, ApiError, toApiError, useErrorToast
@@ -94,6 +96,8 @@ app/                      Nuxt app (srcDir)
     useTour.ts            driver.js wrapper: start/autoStart, "seen" list, global auto on/off
     useAdminTours.ts      Tour step definitions per area (basics/questions/share/settings)
     useDisplayName.ts     name || translated "Anonymous <Animal>"
+  loadtest/               engine.mjs + report.mjs (shared by browser and Node), cli.mjs (terminal),
+                          script.ts (builds the downloadable single-file laptop script)
   utils/                  types.ts (shared shapes), questions.ts (sort/upsert), animals.ts (emoji map), export.ts (CSV/MD)
   assets/css/main.css     Tailwind import, @theme tokens, components (.card .field .label .hint), tour theme
 i18n/                     i18n.config.ts (datetime formats), locales/de.json, locales/en.json
@@ -101,7 +105,7 @@ pocketbase/
   pb_migrations/          Schema (JS). Never edit a released migration; add a new file
   pb_hooks/
     routes.pb.js          All routerAdd registrations (thin; logic lives in routes/*.js)
-    routes/*.js           events, questions, admin, newsletter, auth handlers
+    routes/*.js           events, questions, admin, newsletter, auth, loadtest handlers
     lib/http.js           route() wrapper, fail(), access checks, rate limiting, JSON shapes
     lib/realtime.js       Topic names, send/broadcast, presence count
     lib/config.js         Env var config (single source of truth)
@@ -109,7 +113,7 @@ pocketbase/
     lib/animals.js        Animal keys (must match app/utils/animals.ts)
     realtime.pb.js        Guards the moderator topic on subscribe
     bootstrap.pb.js       Applies env → PocketBase settings on every start; superuser upsert; mail hooks
-    cron.pb.js            Retention deletion, unconfirmed sign-up purge, rate-limit store cleanup
+    cron.pb.js            Retention deletion, expired load tests, unconfirmed sign-up purge, rate-limit store cleanup
     meta.pb.js            GET /e/{code}: injects title/OG tags into index.html (link previews)
   pocketbase, pb_data/, pb_public/   gitignored (binary, local data, built SPA)
 scripts/                  download-pocketbase.sh, loadtest.mjs
@@ -133,6 +137,11 @@ docker-compose.local.yml  Override: build from working copy as askaway:local
   is the owner. Superusers count as owners. See `accessFor()` in `lib/http.js`.
 - **Participant:** a per-device token sent as header `X-Askaway-Participant`,
   stored hashed in `participants.token_hash`, and scoped to one event.
+- **Load test:** an access code sent as header `X-Askaway-Loadtest`, stored hashed
+  (`load_test_key_hash`), valid 24 h. It only opens its own test event, and joining
+  a test event requires it. Creating one needs the owner role **and** a login with
+  `ADMIN_EMAIL` (or a superuser), because anyone may create events on a public
+  instance. `--dev` servers skip the admin check. See `routes/loadtest.js`.
 - **Moderator realtime topic:** the key travels as a subscription option header
   (`x_askaway_key`). It's validated in `realtime.pb.js`, and the role is stored on
   the client (`client.set("askaway_role:<CODE>", role)`).
@@ -148,7 +157,7 @@ docker-compose.local.yml  Override: build from working copy as askaway:local
 | Collection | Key fields |
 |---|---|
 | `users` (auth) | email, `lang`; passwordAuth **off**, OTP **on** (6 digits, 600 s); createRule null |
-| `events` | `code` (6 chars, `[0-9A-Z]`, unique), title, description, starts_at, owner→users, owner_key_hash, mod_key_hash, `screen` (registration\|questions), `moderation` bool, `questions_closed` bool (form closed, event still running), `spotlight` (question id), closed_at, last_activity_at, newsletter_enabled/org/purpose/privacy_url |
+| `events` | `code` (6 chars, `[0-9A-Z]`, unique), title, description, starts_at, owner→users, owner_key_hash, mod_key_hash, `screen` (registration\|questions), `moderation` bool, `questions_closed` bool (form closed, event still running), `spotlight` (question id), closed_at, last_activity_at, newsletter_enabled/org/purpose/privacy_url; test events only: `load_test_of`→events (cascade), load_test_key_hash, load_test_expires_at |
 | `participants` | event, token_hash (unique), `animal`, `name` |
 | `questions` | event, participant, content, animal+name (snapshot at ask time), `status` (pending\|approved\|rejected), `votes`, pinned, approved_at, answered_at |
 | `votes` | event, question, participant; UNIQUE(question, participant) |
@@ -177,6 +186,8 @@ Deleting an event cascades to everything below it.
 | POST `…/{code}/admin/questions/{id}` | mod/owner | `{ action, expect? }`: approve, reject, restore, answer, unanswer, pin, unpin, spotlight, unspotlight, delete. `expect` = status the client saw; approve/reject/restore return 409 `question_already_handled` (+ current `question`) if it changed (first decision wins) |
 | POST `…/{code}/admin/close` · `/reopen` · `/mod-key` · `/claim` | owner | Close/reopen, rotate moderator key (kicks mods off the realtime topic), attach to account |
 | GET / DELETE `…/{code}/admin/subscribers` | owner | Export / delete newsletter sign-ups |
+| GET / POST / DELETE `…/{code}/admin/load-test` | owner (POST: + instance admin) | Status `{ allowed, test }` / create (replaces the old one) → `{ code, key, expiresAt }` / destroy |
+| GET / DELETE `…/{testCode}/load-test` · GET `…/load-test/speed` | access code | Check code / destroy from the device / 1 MB for the download test |
 
 ### Realtime topics (`lib/realtime.js`)
 | Topic | Subscribers | Messages |
@@ -253,6 +264,7 @@ Deleting an event cascades to everything below it.
   - `askaway:participant:<CODE>`
   - `askaway:welcomed:<CODE>`
   - `askaway:question-filter`: all | pending | live (moderation list, per device)
+  - `askaway:loadtest:<TESTCODE>`: access code of a load test (server returns it once)
   - `askaway:tours-seen`
   - `askaway:tours-auto`
 - **Admin key in URLs** is passed as `#key=…` (fragment, never sent to the
@@ -290,6 +302,19 @@ Deleting an event cascades to everything below it.
     replays any tour. Re-enabling clears the seen list.
   - **HTML:** driver.js renders title and description as HTML, so tour texts must
     never contain user content.
+
+### Load test
+- **One engine, three entry points:** the phone page, the downloaded script and
+  `scripts/loadtest.mjs` all run `app/loadtest/engine.mjs`. Keep it free of
+  dependencies, Node APIs and DOM APIs.
+- **Single-file script:** `script.ts` joins the three `.mjs` files as text, so
+  their top-level names must be unique, and imports between them must fit on one
+  line (`import … from './x.mjs'`).
+- **Texts:** report and terminal texts live in `report.mjs` / `cli.mjs` (de + en),
+  not in the locale files, because the script runs outside the app.
+- **Browser limit:** browsers hold ~100–250 live connections per server over
+  HTTP/2 and 6 over HTTP/1.1 (local dev). The engine probes this; the remaining
+  participants only send requests. Only Node reaches 1'000.
 
 ## 8. i18n and copy
 

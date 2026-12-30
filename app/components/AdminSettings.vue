@@ -232,6 +232,8 @@ const questionsOpen = computed({
       <p v-if="subscriberInfo" class="hint">{{ t('settings.subscriberStats', subscriberInfo) }}</p>
     </section>
 
+    <AdminLoadTest :code="code" :access-key="accessKey" />
+
     <section class="card border-2 border-berry-soft p-5" data-tour="settings-danger">
       <h3 class="text-2xl font-bold text-berry">{{ t('settings.dangerZone') }}</h3>
       <div class="mt-4 space-y-4">

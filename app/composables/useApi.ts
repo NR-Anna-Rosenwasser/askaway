@@ -18,6 +18,8 @@ interface RequestOptions {
   key?: string | null
   /** Participant token (X-Askaway-Participant). */
   participant?: string | null
+  /** Access code of a load test (X-Askaway-Loadtest). */
+  loadTest?: string | null
 }
 
 export function toApiError(err: unknown): ApiError {
@@ -39,6 +41,7 @@ export function useApi() {
     const headers: Record<string, string> = {}
     if (options.key) headers['X-Askaway-Key'] = options.key
     if (options.participant) headers['X-Askaway-Participant'] = options.participant
+    if (options.loadTest) headers['X-Askaway-Loadtest'] = options.loadTest
     try {
       return await pb.send<T>(`/api/askaway${path}`, {
         method,
