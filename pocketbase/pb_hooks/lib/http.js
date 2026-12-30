@@ -123,6 +123,12 @@ function requireOpen(event) {
   if (event.getString("closed_at")) fail(409, "event_closed")
 }
 
+// The question form can be closed on its own; voting and moderation go on.
+function requireQuestionsOpen(event) {
+  requireOpen(event)
+  if (event.getBool("questions_closed")) fail(409, "questions_closed")
+}
+
 // --- rate limiting -------------------------------------------------------------
 //
 // Fixed-window counters in the app store (memory only, reset on restart).
@@ -182,6 +188,7 @@ function publicEvent(event) {
     startsAt: iso(event, "starts_at"),
     screen: event.getString("screen"),
     moderation: event.getBool("moderation"),
+    questionsClosed: event.getBool("questions_closed"),
     spotlight: event.getString("spotlight") || null,
     closed: !!event.getString("closed_at"),
     closedAt: iso(event, "closed_at"),
@@ -234,7 +241,7 @@ function participantShape(p) {
 
 module.exports = {
   fail, route, body, header, str, randomCode, newSecret, hash, iso, now,
-  findEvent, accessFor, requireAccess, findParticipant, requireOpen,
+  findEvent, accessFor, requireAccess, findParticipant, requireOpen, requireQuestionsOpen,
   hit, limit, cleanupRateLimits,
   publicEvent, adminEvent, publicQuestion, modQuestion, participantShape,
 }

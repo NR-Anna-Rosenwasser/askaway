@@ -9,6 +9,8 @@ export interface PublicEvent {
   startsAt: string | null
   screen: Screen
   moderation: boolean
+  /** The question form is closed while the event itself goes on. */
+  questionsClosed: boolean
   spotlight: string | null
   closed: boolean
   closedAt: string | null

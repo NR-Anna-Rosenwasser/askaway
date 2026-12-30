@@ -65,6 +65,8 @@ export function useAdminTours() {
       case 'settings':
         return [
           { element: '[data-tour="settings-moderation"]', title: t('tour.settings.moderationTitle'), text: t('tour.settings.moderation') },
+          // Not on the page once the event is closed.
+          { element: '[data-tour="asking"]', title: t('tour.settings.askingTitle'), text: t('tour.settings.asking') },
           { element: '[data-tour="settings-newsletter"]', title: t('tour.settings.newsletterTitle'), text: t('tour.settings.newsletter') },
           { element: '[data-tour="settings-export"]', title: t('tour.settings.exportTitle'), text: t('tour.settings.export') },
           { element: '[data-tour="settings-danger"]', title: t('tour.settings.closeTitle'), text: t('tour.settings.close') },

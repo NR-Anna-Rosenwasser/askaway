@@ -100,6 +100,10 @@
     "saved": "Lovely to meet you! 🐾",
     "shuffle": "Random animal"
   },
+  "questionsClosed": {
+    "title": "Questions are closed",
+    "text": "Thanks for all your questions! Time for some answers – your phone can take a nap 💜"
+  },
   "closed": {
     "title": "That's a wrap!",
     "text": "Thanks for all your questions 💜"
@@ -146,6 +150,11 @@
     "closed": "Closed",
     "screenLabel": "On the big screen",
     "screenHelp": "Switch what the presenter view shows – it updates live.",
+    "questionsOpenLabel": "Allow new questions",
+    "questionsOpenHelp": "Switching this off only closes the question form, e.g. after the break. The event keeps running.",
+    "questionsClosedHelp": "The question form is closed. Voting and moderation continue.",
+    "questionsOpened": "Questions are open 💬",
+    "questionsClosed": "Questions are closed 🤫",
     "doneAnswering": "Done, mark as answered",
     "removeSpotlight": "Remove spotlight",
     "tabsLabel": "Moderation sections",
@@ -190,7 +199,7 @@
     "presentHint": "Open this on the computer connected to the projector.",
     "forTeam": "For your team",
     "modLink": "Moderator link",
-    "modHint": "Moderators can approve questions and switch the screen, but can't change settings or delete the event.",
+    "modHint": "Moderators can approve questions, open or close the question form and switch the screen, but can't change settings or delete the event.",
     "noModLink": "Create a link to invite people who help you moderate.",
     "createModLink": "Create moderator link",
     "rotate": "New moderator link",
@@ -289,6 +298,7 @@
     "event_not_found_title": "Event not found",
     "event_not_found": "We looked everywhere 🔍 but this event doesn't exist (anymore).",
     "event_closed": "This Q&A has wrapped up 🌙",
+    "questions_closed": "New questions aren't being accepted right now 🤫",
     "question_empty": "Your question seems a little shy 🙈 Type something first.",
     "question_too_long": "That's a big one! 📜 Please keep it under {max} characters.",
     "question_not_found": "That question has vanished 💨",
@@ -408,15 +418,17 @@
       "publicTitle": "For everyone",
       "public": "Share the participant link – or simply show the join screen with the QR code.",
       "teamTitle": "Get some help",
-      "team": "With the moderator link, your team can approve questions and switch the screen, but can't delete or change anything. Tip: under «Questions», everyone picks their own filter.",
+      "team": "With the moderator link, your team can approve questions, open or close the question form and switch the screen, but can't change settings or delete the event. Tip: under «Questions», everyone picks their own filter.",
       "accountTitle": "Don't lose it",
       "account": "Add the event to your account so you'll find it again on any device.",
       "modTitle": "You're moderating",
-      "mod": "As a moderator you can approve questions and switch the screen. Settings are up to the event owner."
+      "mod": "As a moderator you can approve questions, open or close the question form and switch the screen. Settings are up to the event owner."
     },
     "settings": {
       "moderationTitle": "The most important switch",
       "moderation": "Do questions need approval first? For public or political events we recommend: yes.",
+      "askingTitle": "Open and close questions",
+      "asking": "Only collecting questions during the break? Switch the form off afterwards – the event keeps running.",
       "newsletterTitle": "Stay in touch",
       "newsletter": "At the end, participants can choose to sign up for updates from you – with double opt-in.",
       "exportTitle": "For later",

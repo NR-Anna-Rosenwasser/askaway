@@ -100,6 +100,10 @@
     "saved": "Schön, dich kennenzulernen! 🐾",
     "shuffle": "Zufälliges Tierchen"
   },
+  "questionsClosed": {
+    "title": "Die Fragen sind geschlossen",
+    "text": "Merci für eure Fragen! Jetzt geht's ans Beantworten – dein Handy darf sich ausruhen 💜"
+  },
   "closed": {
     "title": "Das war's!",
     "text": "Merci für all eure Fragen 💜"
@@ -146,6 +150,11 @@
     "closed": "Beendet",
     "screenLabel": "Auf der Leinwand",
     "screenHelp": "Wechsle, was die Beamer-Ansicht zeigt – es aktualisiert sich live.",
+    "questionsOpenLabel": "Neue Fragen erlauben",
+    "questionsOpenHelp": "Ausschalten schliesst nur das Fragenformular, z.B. nach der Pause. Das Event läuft weiter.",
+    "questionsClosedHelp": "Das Fragenformular ist geschlossen. Votes und Moderation laufen weiter.",
+    "questionsOpened": "Fragen sind offen 💬",
+    "questionsClosed": "Fragen sind geschlossen 🤫",
     "doneAnswering": "Fertig, als beantwortet markieren",
     "removeSpotlight": "Spotlight entfernen",
     "tabsLabel": "Moderationsbereiche",
@@ -289,6 +298,7 @@
     "event_not_found_title": "Event nicht gefunden",
     "event_not_found": "Wir haben überall gesucht 🔍 aber dieses Event gibt es nicht (mehr).",
     "event_closed": "Diese Fragerunde ist vorbei 🌙",
+    "questions_closed": "Gerade werden keine neuen Fragen angenommen 🤫",
     "question_empty": "Deine Frage ist noch etwas schüchtern 🙈 Schreib zuerst etwas.",
     "question_too_long": "Das ist eine grosse! 📜 Bitte bleib unter {max} Zeichen.",
     "question_not_found": "Diese Frage hat sich in Luft aufgelöst 💨",
@@ -408,7 +418,7 @@
       "publicTitle": "Für alle",
       "public": "Teile den Link für Teilnehmende – oder zeig einfach den Beitritts-Screen mit dem QR-Code.",
       "teamTitle": "Hilfe holen",
-      "team": "Mit dem Moderations-Link kann dein Team Fragen freigeben und den Screen wechseln, aber nichts löschen oder umstellen. Tipp: Unter «Fragen» wählt jede Person ihren eigenen Filter.",
+      "team": "Mit dem Moderations-Link kann dein Team Fragen freigeben und den Screen wechseln, aber keine Einstellungen ändern oder das Event löschen. Tipp: Unter «Fragen» wählt jede Person ihren eigenen Filter.",
       "accountTitle": "Nicht verlieren",
       "account": "Füg das Event deinem Konto hinzu, damit du es auf jedem Gerät wiederfindest.",
       "modTitle": "Du moderierst",
@@ -417,6 +427,8 @@
     "settings": {
       "moderationTitle": "Der wichtigste Schalter",
       "moderation": "Müssen Fragen zuerst freigegeben werden? Bei öffentlichen oder politischen Events empfehlen wir: ja.",
+      "askingTitle": "Fragen öffnen und schliessen",
+      "asking": "Fragen nur in der Pause sammeln? Schalte das Formular danach aus – das Event läuft weiter.",
       "newsletterTitle": "In Kontakt bleiben",
       "newsletter": "Am Schluss können sich Teilnehmende freiwillig für Updates von dir anmelden – mit Double-Opt-in.",
       "exportTitle": "Für später",
