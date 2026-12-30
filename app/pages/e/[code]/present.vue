@@ -139,10 +139,16 @@ onBeforeUnmount(() => {
           <p v-if="presence !== null" class="inline-flex items-center gap-2 text-[clamp(0.9rem,1.3vw,2rem)] font-bold text-ink-deep">
             <UserGroupIcon class="size-[1.2em]" aria-hidden="true" />{{ presence }}
           </p>
-          <p class="text-right font-mono text-[clamp(0.9rem,1.3vw,2rem)] font-bold text-ink-deep">{{ prettyUrl }}</p>
-          <div class="size-[clamp(3rem,6vw,9rem)] rounded-xl bg-white p-1">
-            <QrCode v-if="origin" :value="joinUrl" />
-          </div>
+          <!-- No invitation to grab a phone once the question form is closed. -->
+          <p v-if="event.questionsClosed" class="rounded-full bg-white/70 px-[1.4vw] py-[0.6vw] text-[clamp(0.9rem,1.3vw,2rem)] font-bold text-ink-deep">
+            🤫 {{ t('questionsClosed.title') }}
+          </p>
+          <template v-else>
+            <p class="text-right font-mono text-[clamp(0.9rem,1.3vw,2rem)] font-bold text-ink-deep">{{ prettyUrl }}</p>
+            <div class="size-[clamp(3rem,6vw,9rem)] rounded-xl bg-white p-1">
+              <QrCode v-if="origin" :value="joinUrl" />
+            </div>
+          </template>
         </div>
       </header>
 
@@ -159,7 +165,7 @@ onBeforeUnmount(() => {
           </section>
         </Transition>
 
-        <EmptyState v-if="!visible.length && !spotlight" emoji="💭" :title="t('present.emptyTitle')" :text="t('present.emptyText')" class="flex-1 justify-center [&_p]:text-[clamp(1rem,2vw,3rem)]" />
+        <EmptyState v-if="!visible.length && !spotlight" emoji="💭" :title="event.questionsClosed ? t('questionsClosed.title') : t('present.emptyTitle')" :text="event.questionsClosed ? '' : t('present.emptyText')" class="flex-1 justify-center [&_p]:text-[clamp(1rem,2vw,3rem)]" />
 
         <TransitionGroup name="list" tag="ol" class="relative flex min-h-0 flex-col gap-[1.6vh]">
           <li

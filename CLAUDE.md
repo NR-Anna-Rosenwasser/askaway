@@ -148,7 +148,7 @@ docker-compose.local.yml  Override: build from working copy as askaway:local
 | Collection | Key fields |
 |---|---|
 | `users` (auth) | email, `lang`; passwordAuth **off**, OTP **on** (6 digits, 600 s); createRule null |
-| `events` | `code` (6 chars, `[0-9A-Z]`, unique), title, description, starts_at, owner→users, owner_key_hash, mod_key_hash, `screen` (registration\|questions), `moderation` bool, `spotlight` (question id), closed_at, last_activity_at, newsletter_enabled/org/purpose/privacy_url |
+| `events` | `code` (6 chars, `[0-9A-Z]`, unique), title, description, starts_at, owner→users, owner_key_hash, mod_key_hash, `screen` (registration\|questions), `moderation` bool, `questions_closed` bool (form closed, event still running), `spotlight` (question id), closed_at, last_activity_at, newsletter_enabled/org/purpose/privacy_url |
 | `participants` | event, token_hash (unique), `animal`, `name` |
 | `questions` | event, participant, content, animal+name (snapshot at ask time), `status` (pending\|approved\|rejected), `votes`, pinned, approved_at, answered_at |
 | `votes` | event, question, participant; UNIQUE(question, participant) |
@@ -167,13 +167,13 @@ Deleting an event cascades to everything below it.
 | GET `…/{code}/presence` | public | Connected participants count |
 | POST `…/{code}/participants` | public | Join → `{ token, me }` |
 | PATCH `…/{code}/me` | participant | name / animal |
-| POST `…/{code}/questions` | participant | Ask (cooldown, length, auto self-vote) |
-| PATCH / DELETE `…/{code}/questions/{id}` | participant (own) | Edit while pending / withdraw until answered |
+| POST `…/{code}/questions` | participant | Ask (cooldown, length, auto self-vote); 409 `questions_closed` while the form is closed |
+| PATCH / DELETE `…/{code}/questions/{id}` | participant (own) | Edit while pending and the form is open / withdraw until answered |
 | POST / DELETE `…/{code}/questions/{id}/vote` | participant | Vote / unvote |
 | POST `…/{code}/subscribe` | public | Newsletter sign-up (double opt-in email) |
 | POST `/api/askaway/newsletter/confirm` | public | Confirm token |
 | GET / DELETE `…/{code}/admin` | mod/owner, owner | Full state / delete event |
-| PATCH `…/{code}/admin/event` | mod: `screen`; owner: everything | Update event |
+| PATCH `…/{code}/admin/event` | mod: `screen`, `questionsClosed`; owner: everything | Update event |
 | POST `…/{code}/admin/questions/{id}` | mod/owner | `{ action, expect? }`: approve, reject, restore, answer, unanswer, pin, unpin, spotlight, unspotlight, delete. `expect` = status the client saw; approve/reject/restore return 409 `question_already_handled` (+ current `question`) if it changed (first decision wins) |
 | POST `…/{code}/admin/close` · `/reopen` · `/mod-key` · `/claim` | owner | Close/reopen, rotate moderator key (kicks mods off the realtime topic), attach to account |
 | GET / DELETE `…/{code}/admin/subscribers` | owner | Export / delete newsletter sign-ups |

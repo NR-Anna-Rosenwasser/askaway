@@ -131,7 +131,8 @@ function questionAction(e) {
 }
 
 // PATCH /api/askaway/events/{code}/admin/event
-// Moderators may switch the screen; owners may change everything.
+// Moderators may switch the screen and open/close the question form; owners may
+// change everything.
 function update(e) {
   const { event, role, code } = context(e)
   const b = h.body(e)
@@ -140,8 +141,9 @@ function update(e) {
     if (["registration", "questions"].indexOf(b.screen) === -1) h.fail(400, "invalid_screen")
     event.set("screen", b.screen)
   }
+  if (typeof b.questionsClosed === "boolean") event.set("questions_closed", b.questionsClosed)
 
-  const ownerFields = ["title", "description", "startsAt", "moderation",
+  const ownerFields = ["title", "description", "startsAt", "moderation", "questionsClosed",
     "newsletterEnabled", "newsletterOrg", "newsletterPurpose", "newsletterPrivacyUrl"]
   const touchesOwnerFields = ownerFields.some((f) => b[f] !== undefined)
   if (touchesOwnerFields && role !== "owner") h.fail(403, "owner_only")
@@ -197,6 +199,7 @@ function close(e) {
 function reopen(e) {
   const { event, code } = context(e, "owner")
   event.set("closed_at", "")
+  event.set("questions_closed", false)
   event.set("last_activity_at", h.now())
   $app.save(event)
   announceEvent(code, event)

@@ -138,6 +138,15 @@ async function destroy() {
     showError(err)
   }
 }
+
+const questionsOpen = computed({
+  get: () => !props.event.questionsClosed,
+  set: async (value: boolean) => {
+    if (await props.updateEvent({ questionsClosed: !value })) {
+      toast.success(value ? t('admin.questionsOpened') : t('admin.questionsClosed'))
+    }
+  },
+})
 </script>
 
 <template>
@@ -148,6 +157,15 @@ async function destroy() {
       <p class="mt-3 rounded-xl bg-pink-wash px-3 py-2 text-sm text-ink-deep">
         {{ event.moderation ? t('settings.moderationStateOn') : t('settings.moderationStateOff') }}
       </p>
+    </section>
+
+    <!-- Question form: closes on its own, e.g. after the break -->
+    <section v-if="!event.closed" class="card p-5" data-tour="asking">
+      <ToggleSwitch
+        v-model="questionsOpen"
+        :label="t('admin.questionsOpenLabel')"
+        :description="event.questionsClosed ? t('admin.questionsClosedHelp') : t('admin.questionsOpenHelp')"
+      />
     </section>
 
     <section class="card p-5">

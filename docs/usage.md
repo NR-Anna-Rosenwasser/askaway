@@ -21,8 +21,8 @@ Every event has a 6-character code, e.g. `K7F2Q9`.
 3. Under **Share** you find:
    - the **participant link** for everyone,
    - the **presenter view** link for the projector computer,
-   - a **moderator link** for helpers. They can moderate and switch the screen,
-     but can't change settings or delete the event. You can replace this link
+   - a **moderator link** for helpers. They can moderate, open or close
+     the question form and switch the screen, but can't change settings or delete the event. You can replace this link
      at any time; the old one stops working immediately.
    - your **owner link**. Keep it private: it gives full control.
 4. Under **Settings**, check *"New questions need approval before they appear"*:
@@ -41,6 +41,14 @@ on the projector computer) to choose what is shown:
   are connected. Show this at the beginning so people can join.
 - **Questions**: the top questions (pinned first, then most votes), updated live.
   A small QR code stays in the corner for latecomers.
+
+**Collecting questions only for a while** (e.g. during the break): switch off
+**"Allow new questions"** on the moderation page. The question form disappears
+from everyone's phone and is replaced by a short note, and the projector's
+question list no longer shows the QR code. The event keeps running: people can
+still vote and withdraw their questions, and you moderate and spotlight as usual.
+Waiting questions can't be edited while the form is closed. Owners and moderators
+can switch it back on at any time.
 
 **Guided tours**: the first time you open the moderation page, a short tour
 shows the most important controls, followed by a mini-tour of the *Questions*

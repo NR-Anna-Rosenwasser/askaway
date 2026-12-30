@@ -43,15 +43,17 @@ function announceRemoved(code, id) {
   realtime.broadcast(code, { type: "question_removed", id }, { type: "question_removed", id })
 }
 
+// Only writes this one column: saving the whole record could undo a change a
+// moderator made in the meantime (e.g. closing the question form).
 function touch(event) {
-  event.set("last_activity_at", h.now())
-  $app.save(event)
+  $app.db().newQuery("UPDATE events SET last_activity_at = {:now} WHERE id = {:id}")
+    .bind({ now: h.now().string(), id: event.id }).execute()
 }
 
 // POST /api/askaway/events/{code}/questions
 function ask(e) {
   const { event, participant, code } = context(e)
-  h.requireOpen(event)
+  h.requireQuestionsOpen(event)
   const cfg = config.load()
   const content = cleanContent(h.body(e).content)
 
@@ -98,10 +100,10 @@ function ownQuestion(e) {
   return Object.assign(ctx, { q })
 }
 
-// PATCH /api/askaway/events/{code}/questions/{id}  (own, while pending)
+// PATCH /api/askaway/events/{code}/questions/{id}  (own, while pending and the form is open)
 function edit(e) {
   const { event, code, q } = ownQuestion(e)
-  h.requireOpen(event)
+  h.requireQuestionsOpen(event)
   if (q.getString("status") !== "pending") h.fail(409, "question_locked")
   h.limit("edit", q.id, 10, 600)
   q.set("content", cleanContent(h.body(e).content))

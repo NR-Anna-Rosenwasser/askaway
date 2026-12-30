@@ -126,9 +126,10 @@ const savingIdentity = ref(false)
 const welcomeOpen = ref(false)
 const welcomed = welcomeFlag(code)
 
-// Explain the basics once per event, as soon as we know who the participant is.
-watch([status, me], () => {
-  if (status.value === 'ready' && me.value && !event.value?.closed && !welcomed.get()) {
+// Explain the basics once per event, as soon as we know who the participant is
+// (and only while questions are open, since it's all about asking).
+watch([status, me, () => event.value?.questionsClosed], () => {
+  if (status.value === 'ready' && me.value && !event.value?.closed && !event.value?.questionsClosed && !welcomed.get()) {
     welcomed.set()
     welcomeOpen.value = true
   }
@@ -197,6 +198,13 @@ const startsAt = computed(() => (event.value?.startsAt ? d(new Date(event.value.
           <NewsletterForm v-if="event.newsletter" :code="code" :newsletter="event.newsletter" class="mt-6 text-left" />
         </section>
 
+        <!-- Question form closed, event still running -->
+        <section v-else-if="event.questionsClosed" class="card p-6 text-center" aria-live="polite">
+          <div class="text-4xl" aria-hidden="true">🤫</div>
+          <h2 class="mt-2 text-3xl font-bold text-ink">{{ t('questionsClosed.title') }}</h2>
+          <p class="mt-1 text-muted">{{ t('questionsClosed.text') }}</p>
+        </section>
+
         <!-- Ask form -->
         <section v-else class="card p-4 sm:p-6">
           <form @submit.prevent="ask">
@@ -260,7 +268,7 @@ const startsAt = computed(() => (event.value?.startsAt ? d(new Date(event.value.
             <template v-else>
               <p class="whitespace-pre-line break-words">{{ q.content }}</p>
               <div class="mt-3 flex gap-2">
-                <AppButton v-if="q.status === 'pending' && !event.closed" size="sm" variant="soft" @click="startEdit(q)">
+                <AppButton v-if="q.status === 'pending' && !event.closed && !event.questionsClosed" size="sm" variant="soft" @click="startEdit(q)">
                   <PencilSquareIcon />{{ t('common.edit') }}
                 </AppButton>
                 <AppButton size="sm" variant="danger" @click="withdraw(q)">
@@ -296,7 +304,7 @@ const startsAt = computed(() => (event.value?.startsAt ? d(new Date(event.value.
               :options="[{ value: 'popular', label: t('ask.sortPopular') }, { value: 'newest', label: t('ask.sortNewest') }]"
             />
           </div>
-          <EmptyState v-if="!open.length" emoji="🦗" :title="t('ask.emptyTitle')" :text="event.closed ? '' : t('ask.emptyText')" />
+          <EmptyState v-if="!open.length" emoji="🦗" :title="t('ask.emptyTitle')" :text="event.closed || event.questionsClosed ? '' : t('ask.emptyText')" />
           <TransitionGroup v-else name="list" tag="div" class="relative space-y-3">
             <QuestionCard
               v-for="q in open"
